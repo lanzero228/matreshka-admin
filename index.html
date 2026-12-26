@@ -16,7 +16,7 @@ button,input,select,textarea{font:inherit}.hidden{display:none!important}
 .nav:hover{color:var(--txt);background:#171c26}.nav.on{background:#1e2433;color:#c9c4ff}
 .side-label{font-size:11px;color:var(--mut);margin:14px 6px 6px;letter-spacing:.03em}
 .dropdown{position:relative;user-select:none}
-.dd-btn{width:100%;display:flex;align-items:center;gap:9px;padding:8px 9px;background:#12161f;border:1px solid var(--line);border-radius:8px;color:var(--txt);cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.dd-btn{width:100%;display:flex;align-items:center;gap:9px;padding:8px 9px;background:#12161f;border:1px solid var(--line);border-radius:8px;color:var(--txt);cursor:pointer;text-align:left}
 .dd-btn:hover{border-color:#3a4256;background:#151a25}.dd-btn.open{border-color:#3a4256}
 .dd-avatar{width:28px;height:28px;border-radius:6px;flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;color:#0d0f14;background:#7a8499}
 .dd-avatar.ga{background:#d29922}.dd-avatar.admin{background:#4c8dff}.dd-avatar.trainee{background:#3fb950}
@@ -72,6 +72,7 @@ th{color:var(--mut);font-weight:500}
 .switch .lbl{font-size:12px;color:var(--mut)}
 .otp-box{background:#10141c;border:1px dashed #3a4256;border-radius:8px;padding:12px;text-align:center}
 .otp-secret{font-family:ui-monospace,Consolas,monospace;font-size:13px;letter-spacing:2px;color:#c9c4ff;word-break:break-all}
+.bar{height:6px;background:#222938;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#6d5dfc}
 @media(max-width:760px){.side{width:70px;padding:10px 6px}.brand{display:none}.nav span.t{display:none}.dd-main,.dd-arrow{display:none}.dd-btn{padding:6px;justify-content:center}.main{padding:12px}}
 </style>
 </head>
@@ -119,7 +120,7 @@ th{color:var(--mut);font-weight:500}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb = supabase.createClient(
-  "https://uwxiccxydyjvrjwbxjbo.supabase.co",
+  "https://uwxiccxdyyjvrjwbxjbo.supabase.co",
   "sb_publishable_yCB53TGAv1oY4xeE6MMcvQ_pL9XuK1h"
 );
 
@@ -148,6 +149,11 @@ async function doLogin(){
   document.getElementById('l_err').textContent='';
   const { data, error } = await sb.functions.invoke('auth-login', { body: { login, password } });
   if(error || data?.error){ document.getElementById('l_err').textContent=data?.error||'Ошибка входа'; return }
+
+  if (data.access_token) {
+    await sb.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
+  }
+
   PRE={ userId: data.userId, role: data.role };
   if(data.next==='setup'){
     PRE_SECRET=await setup2fa();
@@ -176,6 +182,7 @@ async function do2fa(){
 async function finishLogin(){
   await loadAll();
   ME=userById(PRE.userId);
+  if(!ME){ document.getElementById('l_err').textContent='Пользователь не найден'; return; }
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   renderNav(); render();
@@ -183,8 +190,9 @@ async function finishLogin(){
 function logout(){location.reload()}
 
 function renderNav(){
+  if(!ME) return;
   const users=USERS.filter(u=>u.status!=='fired');
-  if(!SELECTED_USER) SELECTED_USER=ME?.id;
+  if(!SELECTED_USER) SELECTED_USER=ME.id;
   const sel=users.find(u=>u.id===SELECTED_USER)||ME;
   let h='';
   for(const [k,t] of [['dashboard','Дашборд'],['tasks','Мои задачи'],['daily','Ежедневные'],['stats','Статистика']])
@@ -240,6 +248,7 @@ function taskNode(t){
 }
 
 function render(){
+  if(!ME) return;
   const v=document.getElementById('view');
   if(PAGE==='dashboard')return v.innerHTML=dashboard();
   if(PAGE==='tasks')return v.innerHTML=tasksView();
@@ -407,8 +416,16 @@ async function resetPass(id){
 }
 
 (async function(){
-  if(sessionStorage.getItem('matreshka_authed')){
-    // можно добавить восстановление, но проще — всегда логин
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    await loadAll();
+    const u = USERS.find(x => x.auth_id === session.user.id);
+    if (u) {
+      ME = u;
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      renderNav(); render();
+    }
   }
 })();
 </script>
