@@ -303,7 +303,10 @@ function gaView(){
   if(ME.role!=='ga') return `<div class="card"><h1>403</h1><div class="mut">Вы не админ!</div></div>`;
   const active=USERS.filter(u=>u.status!=='fired'),fired=USERS.filter(u=>u.status==='fired');
   return `<div class="card"><div class="row" style="justify-content:space-between"><h1 style="margin:0">Панель ГА · Сотрудники</h1>
-    ${fired.length?`<button class="btn ghost sm" onclick="toggleFiredView()">Уволенные (${fired.length})</button>`:''}</div>
+    <div class="row">
+      <button class="btn" onclick="openAddStaff()">+ Добавить сотрудника</button>
+      ${fired.length?`<button class="btn ghost sm" onclick="toggleFiredView()">Уволенные (${fired.length})</button>`:''}
+    </div></div>
     <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Ник</th><th>Логин</th><th>Роль</th><th>Статус</th><th>2FA</th><th>Последний вход</th><th>Действия</th></tr></thead><tbody>
     ${active.map(u=>`<tr>
       <td>${esc(u.nickname)}</td><td class="mut">${esc(u.login)}</td>
@@ -332,6 +335,37 @@ function auditView(){
 
 function openModal(html){document.getElementById('modal-body').innerHTML=html;document.getElementById('modal').classList.remove('hidden')}
 function closeModal(){document.getElementById('modal').classList.add('hidden')}
+
+function openAddStaff(){
+  openModal(`<h2>Добавить сотрудника</h2>
+    <div class="row"><input id="n_nick" class="inp" placeholder="Ник"></div>
+    <div class="row"><input id="n_login" class="inp" placeholder="Логин"></div>
+    <div class="row"><input id="n_pass" class="inp" placeholder="Пароль"></div>
+    <div class="row"><select id="n_role" class="inp">
+      <option value="admin">admin</option>
+      <option value="trainee">trainee</option>
+    </select></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn" onclick="addStaff()">Добавить</button>
+    </div>`);
+}
+async function addStaff(){
+  if(ME.role!=='ga') return;
+  const nickname=document.getElementById('n_nick').value.trim();
+  const login=document.getElementById('n_login').value.trim();
+  const password=document.getElementById('n_pass').value.trim();
+  const role=document.getElementById('n_role').value;
+  if(!nickname||!login||!password){ toast('Заполните все поля'); return }
+
+  const { data, error } = await invokeFn('ga-add-staff', { gaId: ME.id, nickname, login, password, role });
+  if(error || data?.error){ toast(data?.error || 'Ошибка добавления'); return }
+
+  closeModal();
+  await refresh();
+  toast('Сотрудник добавлен');
+}
+
 function openTask(){
   SEL_TYPE='модерация';SEL_OPEN=false;
   openModal(`<h2>Новая задача</h2>
