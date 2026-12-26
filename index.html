@@ -119,11 +119,11 @@ th{color:var(--mut);font-weight:500}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const sb = supabase.createClient(
-  "https://uwxiccxydyjvrjwbxjbo.supabase.co",
-  "sb_publishable_yCB53TGAv1oY4xeE6MMcvQ_pL9XuK1h"
-);
+const SUPABASE_URL = "https://uwxiccxdyyjvrjwbxjbo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yCB53TGAv1oY4xeE6MMcvQ_pL9XuK1h";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const AUTH_HEADERS = { Authorization: "Bearer " + SUPABASE_KEY };
 const now=()=>Date.now();
 const today=()=>new Date().toISOString().slice(0,10);
 let ME=null, PRE=null, PAGE='dashboard', SELECTED_USER=null, DD_OPEN=false, SEL_OPEN=false, SEL_TYPE='модерация', SHOW_FIRED=false, PRE_SECRET=null, USERS=[], TASKS=[], AUDIT=[];
@@ -132,6 +132,10 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function initials(n){return String(n||'?').trim().slice(0,2).toUpperCase()}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
 function step(n){for(const id of ['step1','step2','step3'])document.getElementById(id).classList.toggle('hidden',id!=='step'+n);document.getElementById('l_err').textContent=''}
+
+async function invokeFn(name, body){
+  return await sb.functions.invoke(name, { body, headers: AUTH_HEADERS });
+}
 
 async function loadAll(){
   const [u,t,a]=await Promise.all([
@@ -147,7 +151,7 @@ function isLate(t){return t.due_date && t.status!=='done' && t.due_date < today(
 async function doLogin(){
   const login=document.getElementById('l_login').value.trim(), password=document.getElementById('l_pass').value;
   document.getElementById('l_err').textContent='';
-  const { data, error } = await sb.functions.invoke('auth-login', { body: { login, password } });
+  const { data, error } = await invokeFn('auth-login', { login, password });
   if(error || data?.error){ document.getElementById('l_err').textContent=data?.error||'Ошибка входа'; return }
 
   if (data.access_token) {
@@ -162,21 +166,21 @@ async function doLogin(){
   step(2);
 }
 async function setup2fa(){
-  const { data } = await sb.functions.invoke('auth-2fa-setup', { body: { userId: PRE.userId } });
+  const { data } = await invokeFn('auth-2fa-setup', { userId: PRE.userId });
   const secret=data?.secret||'';
   document.getElementById('secretbox').textContent=secret;
   return secret;
 }
 async function confirmSetup(){
   const code=document.getElementById('setup_code').value.trim();
-  const { data } = await sb.functions.invoke('auth-2fa-verify', { body: { userId: PRE.userId, code, confirm: true } });
-  if(data?.error){ document.getElementById('l_err').textContent=data.error; return }
+  const { data, error } = await invokeFn('auth-2fa-verify', { userId: PRE.userId, code, confirm: true });
+  if(error || data?.error){ document.getElementById('l_err').textContent=data?.error||'Ошибка 2FA'; return }
   await finishLogin();
 }
 async function do2fa(){
   const code=document.getElementById('l_code').value.trim();
-  const { data } = await sb.functions.invoke('auth-2fa-verify', { body: { userId: PRE.userId, code } });
-  if(data?.error){ document.getElementById('l_err').textContent=data.error; return }
+  const { data, error } = await invokeFn('auth-2fa-verify', { userId: PRE.userId, code });
+  if(error || data?.error){ document.getElementById('l_err').textContent=data?.error||'Ошибка 2FA'; return }
   await finishLogin();
 }
 async function finishLogin(){
@@ -408,8 +412,8 @@ async function resetPass(id){
   if(ME.role!=='ga')return;
   const code=prompt('Введите код Google Authenticator для подтверждения');
   if(!code)return;
-  const { data } = await sb.functions.invoke('ga-reveal-password', { body: { gaId:ME.id, code, targetId:id } });
-  if(data?.error){toast(data.error);return}
+  const { data, error } = await invokeFn('ga-reveal-password', { gaId:ME.id, code, targetId:id });
+  if(error || data?.error){toast(data?.error||'Ошибка');return}
   openModal(`<h2>Новый временный пароль</h2><div class="otp-box" style="margin-bottom:10px"><span class="otp-secret">${data.password}</span></div>
     <div class="small mut" style="margin-bottom:10px">Показывается один раз.</div>
     <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Готово</button></div>`);
