@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Matreshka RP — Admin</title>
+<style>
+:root{--bg:#0d0f14;--panel:#141821;--panel2:#1a1f2b;--line:#262c3a;--txt:#e3e6ee;--mut:#8790a3;--acc:#6d5dfc;--acc2:#5a4be0;--red:#e5484d;--org:#f0883e;--blu:#4c8dff;--grn:#3fb950}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}.hidden{display:none!important}
+.wrap{display:flex;min-height:100vh}
+.side{width:256px;background:#0f1218;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{color:#b9b2ff;font-weight:600;font-size:16px;margin:2px 6px 14px}
+.nav{padding:9px 10px;border-radius:8px;color:var(--mut);cursor:pointer;user-select:none;transition:background .15s,color .15s}
+.nav:hover{color:var(--txt);background:#171c26}.nav.on{background:#1e2433;color:#c9c4ff}
+.side-label{font-size:11px;color:var(--mut);margin:14px 6px 6px;letter-spacing:.03em}
+.dropdown{position:relative;user-select:none}
+.dd-btn{width:100%;display:flex;align-items:center;gap:9px;padding:8px 9px;background:#12161f;border:1px solid var(--line);border-radius:8px;color:var(--txt);cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.dd-btn:hover{border-color:#3a4256;background:#151a25}.dd-btn.open{border-color:#3a4256}
+.dd-avatar{width:28px;height:28px;border-radius:6px;flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:11px;color:#0d0f14;background:#7a8499}
+.dd-avatar.ga{background:#d29922}.dd-avatar.admin{background:#4c8dff}.dd-avatar.trainee{background:#3fb950}
+.dd-main{flex:1;min-width:0;line-height:1.15}
+.dd-nick{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-role{display:block;font-size:11px;color:var(--mut)}
+.dd-arrow{color:var(--mut);font-size:10px}
+.dd-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#151a24;border:1px solid var(--line);border-radius:8px;padding:4px;z-index:50;max-height:300px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.dd-item{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:6px;cursor:pointer}
+.dd-item:hover{background:#1d2331}.dd-item.active{background:#232a3a}
+.dd-item .dd-avatar{width:24px;height:24px;flex:0 0 24px;border-radius:5px;font-size:10px}
+.dd-menu::-webkit-scrollbar{width:8px}.dd-menu::-webkit-scrollbar-track{background:#10141c}
+.dd-menu::-webkit-scrollbar-thumb{background:#333c50;border-radius:8px}
+.main{flex:1;padding:22px;max-width:1180px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+h1{font-size:17px;margin:0 0 12px;color:#c9c4ff;font-weight:600}h2{font-size:14px;margin:0 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inp,textarea{width:100%;background:#10141c;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;outline:none}
+.inp:focus,textarea:focus{border-color:#3a4256}
+.btn{background:var(--acc2);border:1px solid #4a3fd0;color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{background:var(--acc)}.btn.ghost{background:#12161f;border:1px solid var(--line);color:var(--mut)}
+.btn.ghost:hover{border-color:#3a4256;color:var(--txt)}.btn.sm{padding:4px 9px;font-size:12px}
+.tag{font-size:11px;padding:2px 7px;border-radius:4px;color:#fff}
+.p-low{background:#5c667a}.p-medium{background:var(--blu)}.p-high{background:var(--org)}.p-critical{background:var(--red)}
+.st{font-size:11px;padding:2px 7px;border-radius:4px;background:#252c3b;color:#aab2c5}
+.late{border-color:var(--red)!important;background:#2a1a1c!important}
+.done{opacity:.6}.done .title{text-decoration:line-through;color:var(--mut)}
+.tree-v{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.task{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.task .children{margin-top:12px;padding-left:20px;display:flex;flex-direction:column;gap:12px;border-left:2px solid #2b3345}
+.msg{margin-top:8px;padding:8px 12px;border-left:2px solid #2b3345;background:#12161f;border-radius:0 6px 6px 0;color:#c8cedb}
+.msg .who{font-size:11px;color:var(--mut);margin-bottom:2px}
+.mut{color:var(--mut)}.small{font-size:12px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--mut);font-weight:500}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.login .card{width:360px}
+.badge{background:#232a3a;color:#c9c4ff;border-radius:4px;padding:2px 8px;font-size:11px}
+.toast{position:fixed;right:16px;bottom:16px;background:#1b2130;border:1px solid var(--line);padding:10px 14px;border-radius:8px;z-index:999}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;width:100%;max-width:440px}
+.sel{position:relative;width:100%;user-select:none}
+.sel-btn{width:100%;display:flex;justify-content:space-between;align-items:center;background:#10141c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--txt);cursor:pointer}
+.sel-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#151a24;border:1px solid var(--line);border-radius:8px;padding:4px;z-index:60}
+.sel-item{padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px}
+.sel-item:hover{background:#1d2331}.sel-item.active{background:#232a3a;color:#c9c4ff}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch .track{width:40px;height:22px;border-radius:99px;background:#1d2331;border:1px solid var(--line);position:relative}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#8790a3;transition:.18s}
+.switch input:checked + .track{background:#2b2454;border-color:#4a3fd0}
+.switch input:checked + .track::after{transform:translateX(18px);background:#b9b2ff}
+.switch .lbl{font-size:12px;color:var(--mut)}
+.otp-box{background:#10141c;border:1px dashed #3a4256;border-radius:8px;padding:12px;text-align:center}
+.otp-secret{font-family:ui-monospace,Consolas,monospace;font-size:13px;letter-spacing:2px;color:#c9c4ff;word-break:break-all}
+@media(max-width:760px){.side{width:70px;padding:10px 6px}.brand{display:none}.nav span.t{display:none}.dd-main,.dd-arrow{display:none}.dd-btn{padding:6px;justify-content:center}.main{padding:12px}}
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+  <div class="card">
+    <h1>Matreshka RP · Вход</h1>
+    <div id="step1">
+      <div class="row" style="margin-bottom:8px"><input id="l_login" class="inp" placeholder="Логин"></div>
+      <div class="row" style="margin-bottom:8px"><input id="l_pass" class="inp" type="password" placeholder="Пароль"></div>
+      <button class="btn" style="width:100%" onclick="doLogin()">Войти</button>
+    </div>
+    <div id="step2" class="hidden">
+      <div class="small mut" style="margin-bottom:8px">Код Google Authenticator</div>
+      <input id="l_code" class="inp" maxlength="6" placeholder="6 цифр" style="margin-bottom:8px">
+      <button class="btn" style="width:100%" onclick="do2fa()">Подтвердить</button>
+      <button class="btn ghost" style="width:100%;margin-top:6px" onclick="step(1)">Назад</button>
+    </div>
+    <div id="step3" class="hidden">
+      <div class="small mut" style="margin-bottom:8px">2FA не настроена. Введите секрет в Google Authenticator вручную, затем код.</div>
+      <div class="otp-box" style="margin-bottom:10px"><div class="otp-secret" id="secretbox"></div></div>
+      <input id="setup_code" class="inp" maxlength="6" placeholder="6 цифр" style="margin-bottom:8px">
+      <button class="btn" style="width:100%" onclick="confirmSetup()">Включить 2FA</button>
+      <button class="btn ghost" style="width:100%;margin-top:6px" onclick="step(1)">Назад</button>
+    </div>
+    <div id="l_err" class="small" style="color:var(--red);margin-top:8px"></div>
+  </div>
+</div>
+
+<div id="app" class="wrap hidden">
+  <aside class="side">
+    <div class="brand">Matreshka RP</div>
+    <div id="nav"></div>
+    <div style="margin-top:auto" class="small mut" id="who"></div>
+    <button class="btn ghost sm" onclick="logout()">Выйти</button>
+  </aside>
+  <main class="main" id="view"></main>
+</div>
+
+<div id="modal" class="modal-bg hidden" onclick="if(event.target.id==='modal')closeModal()">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = supabase.createClient(
+  "https://uwxiccxydyjvrjwbxjbo.supabase.co",
+  "sb_publishable_yCB53TGAv1oY4xeE6MMcvQ_pL9XuK1h"
+);
+
+const now=()=>Date.now();
+const today=()=>new Date().toISOString().slice(0,10);
+let ME=null, PRE=null, PAGE='dashboard', SELECTED_USER=null, DD_OPEN=false, SEL_OPEN=false, SEL_TYPE='модерация', SHOW_FIRED=false, PRE_SECRET=null, USERS=[], TASKS=[], AUDIT=[];
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function initials(n){return String(n||'?').trim().slice(0,2).toUpperCase()}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
+function step(n){for(const id of ['step1','step2','step3'])document.getElementById(id).classList.toggle('hidden',id!=='step'+n);document.getElementById('l_err').textContent=''}
+
+async function loadAll(){
+  const [u,t,a]=await Promise.all([
+    sb.from('users').select('*').order('role'),
+    sb.from('tasks').select('*'),
+    sb.from('audit_log').select('*').order('created_at',{ascending:false}).limit(200)
+  ]);
+  USERS=u.data||[]; TASKS=t.data||[]; AUDIT=a.data||[];
+}
+function userById(id){return USERS.find(u=>u.id===id)}
+function isLate(t){return t.due_date && t.status!=='done' && t.due_date < today()}
+
+async function doLogin(){
+  const login=document.getElementById('l_login').value.trim(), password=document.getElementById('l_pass').value;
+  document.getElementById('l_err').textContent='';
+  const { data, error } = await sb.functions.invoke('auth-login', { body: { login, password } });
+  if(error || data?.error){ document.getElementById('l_err').textContent=data?.error||'Ошибка входа'; return }
+  PRE={ userId: data.userId, role: data.role };
+  if(data.next==='setup'){
+    PRE_SECRET=await setup2fa();
+    step(3); return;
+  }
+  step(2);
+}
+async function setup2fa(){
+  const { data } = await sb.functions.invoke('auth-2fa-setup', { body: { userId: PRE.userId } });
+  const secret=data?.secret||'';
+  document.getElementById('secretbox').textContent=secret;
+  return secret;
+}
+async function confirmSetup(){
+  const code=document.getElementById('setup_code').value.trim();
+  const { data } = await sb.functions.invoke('auth-2fa-verify', { body: { userId: PRE.userId, code, confirm: true } });
+  if(data?.error){ document.getElementById('l_err').textContent=data.error; return }
+  await finishLogin();
+}
+async function do2fa(){
+  const code=document.getElementById('l_code').value.trim();
+  const { data } = await sb.functions.invoke('auth-2fa-verify', { body: { userId: PRE.userId, code } });
+  if(data?.error){ document.getElementById('l_err').textContent=data.error; return }
+  await finishLogin();
+}
+async function finishLogin(){
+  await loadAll();
+  ME=userById(PRE.userId);
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  renderNav(); render();
+}
+function logout(){location.reload()}
+
+function renderNav(){
+  const users=USERS.filter(u=>u.status!=='fired');
+  if(!SELECTED_USER) SELECTED_USER=ME?.id;
+  const sel=users.find(u=>u.id===SELECTED_USER)||ME;
+  let h='';
+  for(const [k,t] of [['dashboard','Дашборд'],['tasks','Мои задачи'],['daily','Ежедневные'],['stats','Статистика']])
+    h+=`<div class="nav ${PAGE===k?'on':''}" onclick="go('${k}')"><span class="t">${t}</span></div>`;
+  if(ME.role==='ga'||ME.role==='admin'){
+    h+=`<div class="side-label">Ветка сотрудника</div>
+    <div class="dropdown">
+      <button class="dd-btn ${DD_OPEN?'open':''}" onclick="toggleDD(event)">
+        <span class="dd-avatar ${sel.role}">${initials(sel.nickname)}</span>
+        <span class="dd-main"><span class="dd-nick">${esc(sel.nickname)}</span><span class="dd-role">${sel.role}</span></span>
+        <span class="dd-arrow">▾</span>
+      </button>
+      <div class="dd-menu ${DD_OPEN?'':'hidden'}" onclick="event.stopPropagation()">
+        ${users.map(u=>`<div class="dd-item ${u.id===SELECTED_USER?'active':''}" onclick="selectBranch('${u.id}')">
+          <span class="dd-avatar ${u.role}">${initials(u.nickname)}</span>
+          <span class="dd-main"><span class="dd-nick">${esc(u.nickname)}</span><span class="dd-role">${u.role}</span></span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+  if(ME.role==='ga'){
+    h+=`<div class="side-label">ГА</div>
+      <div class="nav ${PAGE==='ga'?'on':''}" onclick="go('ga')"><span class="t">Панель ГА</span></div>
+      <div class="nav ${PAGE==='audit'?'on':''}" onclick="go('audit')"><span class="t">Аудит</span></div>`;
+  }
+  document.getElementById('nav').innerHTML=h;
+  document.getElementById('who').textContent=ME.nickname+' · '+ME.role;
+}
+function toggleDD(e){e.stopPropagation();DD_OPEN=!DD_OPEN;renderNav()}
+function selectBranch(id){SELECTED_USER=id;DD_OPEN=false;PAGE='branch';renderNav();render()}
+document.addEventListener('click',()=>{if(DD_OPEN){DD_OPEN=false;renderNav()}});
+function go(p){PAGE=p;DD_OPEN=false;renderNav();render()}
+
+function taskNode(t){
+  const kids=TASKS.filter(x=>x.parent_id===t.id);
+  const late=isLate(t),done=t.status==='done';
+  let h=`<div class="task ${late?'late':''} ${done?'done':''}">
+    <div class="row">
+      <input type="checkbox" ${done?'checked':''} onchange="toggleTask('${t.id}')">
+      <b class="title">${esc(t.title)}</b>
+      <span class="tag p-${t.priority}">${t.priority}</span>
+      ${t.is_daily?'<span class="st">ежедневная</span>':''}
+      ${late?'<span class="st" style="background:#3a1d1f;color:#ff9b9b">просрочено</span>':''}
+      <span class="mut small" style="margin-left:auto">${esc(userById(t.assignee_id)?.nickname||'—')}</span>
+    </div>
+    <div class="row small mut" style="margin-top:8px">
+      <button class="btn ghost sm" onclick="openSub('${t.id}')">+ подзадача</button>
+      <button class="btn ghost sm" onclick="openMsg('${t.id}')">+ комментарий</button>
+    </div>`;
+  for(const m of (t.messages||[])) h+=`<div class="msg"><div class="who">${esc(m.author_id||'')} · ${new Date(m.created_at).toLocaleString()}</div>${esc(m.text||'')}</div>`;
+  if(kids.length) h+=`<div class="children">${kids.map(c=>taskNode(c)).join('')}</div>`;
+  return h+'</div>';
+}
+
+function render(){
+  const v=document.getElementById('view');
+  if(PAGE==='dashboard')return v.innerHTML=dashboard();
+  if(PAGE==='tasks')return v.innerHTML=tasksView();
+  if(PAGE==='daily')return v.innerHTML=dailyView();
+  if(PAGE==='branch')return v.innerHTML=branchView();
+  if(PAGE==='stats')return v.innerHTML=statsView();
+  if(PAGE==='ga')return v.innerHTML=gaView();
+  if(PAGE==='audit')return v.innerHTML=auditView();
+}
+function dashboard(){
+  const mine=TASKS.filter(t=>t.assignee_id===ME.id),done=mine.filter(t=>t.status==='done').length,late=mine.filter(isLate).length;
+  return `<div class="card"><h1>Дашборд</h1><div class="row">
+    <div class="card" style="flex:1;min-width:160px;margin:0"><div class="mut small">Мои задачи</div><div style="font-size:22px">${mine.length}</div></div>
+    <div class="card" style="flex:1;min-width:160px;margin:0"><div class="mut small">Закрыто</div><div style="font-size:22px;color:var(--grn)">${done}</div></div>
+    <div class="card" style="flex:1;min-width:160px;margin:0"><div class="mut small">Просрочено</div><div style="font-size:22px;color:var(--red)">${late}</div></div>
+  </div><div class="row" style="margin-top:14px">
+    <button class="btn" onclick="go('tasks')">Задачи</button>
+    <button class="btn ghost" onclick="go('daily')">Ежедневные</button>
+    <button class="btn ghost" onclick="go('stats')">Статистика</button>
+  </div></div>`;
+}
+function tasksView(){
+  const mine=TASKS.filter(t=>t.assignee_id===ME.id&&!t.parent_id);
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h1 style="margin:0">Мои задачи</h1><button class="btn" onclick="openTask()">+ Добавить задачу</button></div>
+  <div class="tree-v">${mine.map(t=>taskNode(t)).join('')||'<div class="mut small">Задач пока нет</div>'}</div></div>`;
+}
+function dailyView(){
+  const mine=TASKS.filter(t=>t.assignee_id===ME.id&&t.is_daily);
+  return `<div class="card"><h1>Ежедневные</h1><div class="tree-v">${mine.map(t=>taskNode(t)).join('')||'<div class="mut small">Нет ежедневных задач</div>'}</div></div>`;
+}
+function branchView(){
+  const u=userById(SELECTED_USER)||ME,ts=TASKS.filter(t=>t.assignee_id===u.id&&!t.parent_id);
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h1 style="margin:0">Ветка: ${esc(u.nickname)}</h1>
+    <div class="row"><span class="badge">${u.role}</span><button class="btn" onclick="openTask()">+ Добавить задачу</button></div></div>
+    <div class="tree-v">${ts.map(t=>taskNode(t)).join('')||'<div class="mut small">У сотрудника пока нет задач</div>'}</div></div>`;
+}
+function statsView(){
+  const rows=USERS.map(u=>{
+    const ts=TASKS.filter(t=>t.assignee_id===u.id),closed=ts.filter(t=>t.status==='done').length,late=ts.filter(isLate).length,created=TASKS.filter(t=>t.creator_id===u.id).length;
+    return {u,closed,late,created,total:ts.length};
+  }),max=Math.max(1,...rows.map(r=>r.closed));
+  return `<div class="card"><h1>Статистика</h1><table><thead><tr><th>Ник</th><th>Роль</th><th>Создано</th><th>Всего</th><th>Закрыто</th><th>Просрочено</th><th>График</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(r.u.nickname)}</td><td class="mut">${r.u.role}</td><td>${r.created}</td><td>${r.total}</td><td>${r.closed}</td><td>${r.late}</td>
+  <td style="width:160px"><div class="bar"><i style="width:${Math.round(r.closed/max*100)}%"></i></div></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function gaView(){
+  if(ME.role!=='ga') return `<div class="card"><h1>403</h1><div class="mut">Вы не админ!</div></div>`;
+  const active=USERS.filter(u=>u.status!=='fired'),fired=USERS.filter(u=>u.status==='fired');
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h1 style="margin:0">Панель ГА · Сотрудники</h1>
+    ${fired.length?`<button class="btn ghost sm" onclick="toggleFiredView()">Уволенные (${fired.length})</button>`:''}</div>
+    <div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>Ник</th><th>Логин</th><th>Роль</th><th>Статус</th><th>2FA</th><th>Последний вход</th><th>Действия</th></tr></thead><tbody>
+    ${active.map(u=>`<tr>
+      <td>${esc(u.nickname)}</td><td class="mut">${esc(u.login)}</td>
+      <td><select class="inp" style="padding:4px 6px" onchange="changeRole('${u.id}',this.value)">
+        <option value="ga" ${u.role==='ga'?'selected':''}>ga</option>
+        <option value="admin" ${u.role==='admin'?'selected':''}>admin</option>
+        <option value="trainee" ${u.role==='trainee'?'selected':''}>trainee</option></select></td>
+      <td class="mut">${u.status}</td>
+      <td><button class="btn ghost sm" onclick="reset2fa('${u.id}')">сброс</button></td>
+      <td class="mut small">${u.last_login?new Date(u.last_login).toLocaleString():'—'}</td>
+      <td class="row" style="gap:4px">
+        <button class="btn ghost sm" onclick="resetPass('${u.id}')">Сбросить пароль</button>
+        <button class="btn ghost sm" onclick="toggleStatus('${u.id}')">Уволить</button>
+      </td></tr>`).join('')}
+    ${SHOW_FIRED?fired.map(u=>`<tr><td>${esc(u.nickname)}</td><td class="mut">${esc(u.login)}</td><td class="mut">${u.role}</td><td class="mut">fired</td><td>—</td><td>—</td>
+      <td><button class="btn ghost sm" onclick="toggleStatus('${u.id}')">Вернуть</button></td></tr>`).join(''):''}
+    </tbody></table></div></div>`;
+}
+function toggleFiredView(){SHOW_FIRED=!SHOW_FIRED;render()}
+function auditView(){
+  if(ME.role!=='ga') return `<div class="card"><h1>403</h1><div class="mut">Вы не админ!</div></div>`;
+  return `<div class="card"><h1>Аудит</h1><table><thead><tr><th>Время</th><th>Действие</th></tr></thead><tbody>
+  ${AUDIT.map(a=>`<tr><td class="mut">${new Date(a.created_at).toLocaleString()}</td><td>${esc(a.action)}</td></tr>`).join('')||'<tr><td colspan=2 class="mut">пусто</td></tr>'}
+  </tbody></table></div>`;
+}
+
+function openModal(html){document.getElementById('modal-body').innerHTML=html;document.getElementById('modal').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+function openTask(){
+  SEL_TYPE='модерация';SEL_OPEN=false;
+  openModal(`<h2>Новая задача</h2>
+    <div class="row"><input id="m_title" class="inp" placeholder="Название"></div>
+    <div class="row">
+      <select id="m_pri" class="inp"><option value="low">Низкий</option><option value="medium" selected>Средний</option><option value="high">Высокий</option><option value="critical">Критический</option></select>
+      <div class="sel"><div class="sel-btn" onclick="toggleTypeSel(event)"><span id="typeLabel">${SEL_TYPE}</span><span class="mut">▾</span></div>
+      <div class="sel-menu hidden" id="typeMenu" onclick="event.stopPropagation()">
+        ${['модерация','жалоба','ивент','баг','правила','персонал'].map(t=>`<div class="sel-item ${t===SEL_TYPE?'active':''}" onclick="pickType('${t}')">${t}</div>`).join('')}
+      </div></div>
+    </div>
+    <div class="row"><label class="switch"><input id="m_daily" type="checkbox"><span class="track"></span><span class="lbl">Ежедневная задача</span></label></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button class="btn ghost" onclick="closeModal()">Отмена</button>
+      <button class="btn" onclick="createTask()">Создать</button>
+    </div>`);
+}
+function toggleTypeSel(e){e.stopPropagation();SEL_OPEN=!SEL_OPEN;document.getElementById('typeMenu').classList.toggle('hidden',!SEL_OPEN)}
+function pickType(t){SEL_TYPE=t;SEL_OPEN=false;document.getElementById('typeLabel').textContent=t;document.getElementById('typeMenu').classList.add('hidden')}
+document.addEventListener('click',()=>{if(SEL_OPEN){SEL_OPEN=false;const m=document.getElementById('typeMenu');if(m)m.classList.add('hidden')}});
+async function createTask(){
+  const title=document.getElementById('m_title').value.trim();if(!title)return;
+  const { error } = await sb.from('tasks').insert({
+    title, type:SEL_TYPE, priority:document.getElementById('m_pri').value, status:'today',
+    is_daily:document.getElementById('m_daily').checked, assignee_id:ME.id, creator_id:ME.id, due_date:today()
+  });
+  if(error){toast(error.message);return}
+  closeModal(); await refresh(); toast('Задача создана');
+}
+function openSub(pid){
+  openModal(`<h2>Новая подзадача</h2><div class="row"><input id="s_title" class="inp" placeholder="Название подзадачи"></div>
+    <div class="row"><select id="s_pri" class="inp"><option value="low">Низкий</option><option value="medium" selected>Средний</option><option value="high">Высокий</option><option value="critical">Критический</option></select></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn" onclick="createSub('${pid}')">Создать</button></div>`);
+}
+async function createSub(pid){
+  const title=document.getElementById('s_title').value.trim();if(!title)return;
+  const { error } = await sb.from('tasks').insert({ title, type:'модерация', priority:document.getElementById('s_pri').value, status:'today', assignee_id:ME.id, creator_id:ME.id, parent_id:pid, due_date:today() });
+  if(error){toast(error.message);return}
+  closeModal(); await refresh(); toast('Подзадача создана');
+}
+function openMsg(tid){
+  openModal(`<h2>Комментарий</h2><div class="row"><textarea id="m_msg" class="inp" rows="3" placeholder="Текст..."></textarea></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn" onclick="createMsg('${tid}')">Отправить</button></div>`);
+}
+async function createMsg(tid){
+  const text=document.getElementById('m_msg').value.trim();if(!text)return;
+  const { error } = await sb.from('messages').insert({ task_id:tid, author_id:ME.id, text });
+  if(error){toast(error.message);return}
+  closeModal(); await refresh(); toast('Комментарий добавлен');
+}
+async function toggleTask(id){
+  const t=TASKS.find(x=>x.id===id);
+  const next=t.status==='done'?'today':'done';
+  await sb.from('tasks').update({status:next, closed_at: next==='done'?new Date().toISOString():null}).eq('id',id);
+  await sb.from('audit_log').insert({actor_id:ME.id, action:'task_toggle', target_id:id});
+  await refresh();
+}
+async function refresh(){ await loadAll(); render(); }
+async function reset2fa(id){
+  if(ME.role!=='ga')return;
+  await sb.from('users').update({totp_secret:null, twofa:false}).eq('id',id);
+  await sb.from('audit_log').insert({actor_id:ME.id, action:'reset_2fa', target_id:id});
+  await refresh(); toast('2FA сброшена');
+}
+async function toggleStatus(id){
+  if(ME.role!=='ga')return;
+  const u=userById(id);
+  await sb.from('users').update({status: u.status==='active'?'fired':'active'}).eq('id',id);
+  await sb.from('audit_log').insert({actor_id:ME.id, action:'status_change', target_id:id});
+  await refresh();
+}
+async function changeRole(id,role){
+  if(ME.role!=='ga')return;
+  await sb.from('users').update({role}).eq('id',id);
+  await sb.from('audit_log').insert({actor_id:ME.id, action:'role_change', target_id:id, meta:{role}});
+  await refresh();
+}
+async function resetPass(id){
+  if(ME.role!=='ga')return;
+  const code=prompt('Введите код Google Authenticator для подтверждения');
+  if(!code)return;
+  const { data } = await sb.functions.invoke('ga-reveal-password', { body: { gaId:ME.id, code, targetId:id } });
+  if(data?.error){toast(data.error);return}
+  openModal(`<h2>Новый временный пароль</h2><div class="otp-box" style="margin-bottom:10px"><span class="otp-secret">${data.password}</span></div>
+    <div class="small mut" style="margin-bottom:10px">Показывается один раз.</div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Готово</button></div>`);
+}
+
+(async function(){
+  if(sessionStorage.getItem('matreshka_authed')){
+    // можно добавить восстановление, но проще — всегда логин
+  }
+})();
+</script>
+</body>
+</html>
